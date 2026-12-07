@@ -1,7 +1,7 @@
 """Initial application baseline
 
 Revision ID: ccd1bc5392e2
-Revises: 
+Revises:
 Create Date: 2026-12-07 22:26:40.421135
 
 """
