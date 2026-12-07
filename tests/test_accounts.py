@@ -287,3 +287,40 @@ def test_registration_form_is_available_to_guests(client):
 
     assert response.status_code == 200
     assert b"Create your account" in response.data
+
+
+def test_old_pending_email_verification_cannot_replace_latest_pending_email(client):
+    registration = client.post(
+        "/register",
+        data={
+            "email": "owner@example.com",
+            "display_name": "OwnerMember",
+            "password": "StrongPass!123",
+        },
+    )
+    client.get(registration.get_json()["verification_url"])
+    client.post(
+        "/login",
+        data={"email": "owner@example.com", "password": "StrongPass!123"},
+    )
+
+    first_change = client.post(
+        "/account/email",
+        data={"email": "first@example.com"},
+    )
+    first_url = first_change.get_json()["verification_url"]
+
+    second_change = client.post(
+        "/account/email",
+        data={"email": "second@example.com"},
+    )
+    second_url = second_change.get_json()["verification_url"]
+
+    assert client.get(first_url).status_code == 400
+
+    assert client.get(second_url).status_code == 302
+    client.post("/logout")
+    assert client.post(
+        "/login",
+        data={"email": "second@example.com", "password": "StrongPass!123"},
+    ).status_code == 302
