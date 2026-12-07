@@ -1,9 +1,7 @@
 from matcha_studio import create_app
 
 
-def test_database_readiness_reports_ready_when_mysql_is_available():
-    client = create_app({"TESTING": True}).test_client()
-
+def test_database_readiness_reports_ready_when_mysql_is_available(client):
     response = client.get("/health/ready")
 
     assert response.status_code == 200
