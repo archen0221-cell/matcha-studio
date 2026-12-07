@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and PRDs are local Markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Permanent approved implementation issues are local Markdown files under `issues/`; `.scratch/` is reserved for temporary AI-generated working files. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
