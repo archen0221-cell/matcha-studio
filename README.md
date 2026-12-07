@@ -1,0 +1,60 @@
+# Matcha Studio
+
+Matcha Studio is a Flask application backed by MySQL. Run the application, migrations, and tests through Docker Compose; Python does not need to be installed on the Windows host.
+
+## Local setup
+
+1. Install and start Docker Desktop.
+2. In PowerShell, from the project directory, create the local environment file:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Keep the example credentials local and change them in `.env` if needed. `.env` is excluded from Git and the Docker build context.
+
+## Build and start
+
+```powershell
+docker compose build
+docker compose up -d
+docker compose run --rm web flask --app matcha_studio:create_app db upgrade
+```
+
+Open [http://localhost:5000](http://localhost:5000). The `web` service waits for the MySQL health check before startup. MySQL data is stored in the `mysql_data` Docker volume.
+
+## Database readiness
+
+`GET /health/ready` checks an actual MySQL connection. It returns HTTP 200 when MySQL is ready and HTTP 503 when it is unavailable; connection details are not returned to the caller.
+
+## Migrations and tests
+
+Apply migrations to the persistent development database:
+
+```powershell
+docker compose run --rm web flask --app matcha_studio:create_app db upgrade
+```
+
+To apply migrations to a fresh, disposable MySQL database and run the test suite inside Docker:
+
+```powershell
+docker compose --profile test rm --stop --force test-db
+docker compose --profile test run --rm test sh -c "flask --app matcha_studio:create_app db upgrade && python -m pytest -q"
+```
+
+The test database stores its data in container tmpfs rather than the persistent development volume. Removing the `test-db` container before the command ensures migrations run against a fresh database.
+
+To run one test file in the test container:
+
+```powershell
+docker compose --profile test run --rm test python -m pytest -q tests/test_home.py
+```
+
+## Logs and shutdown
+
+```powershell
+docker compose logs -f web db
+docker compose down
+```
+
+`docker compose down` stops and removes the containers but preserves the `mysql_data` volume. Do not add `-v` unless you intend to permanently delete the development database.

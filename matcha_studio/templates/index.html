@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>Matcha Studio — Find your matcha moment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#discover">Discover</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="discover" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A little ritual, a lot of possibility</p>
+          <h1 id="hero-title">Find your next matcha moment.</h1>
+          <p class="hero-description">
+            A welcoming space to explore matcha drinks and make each cup your own.
+          </p>
+          <a class="button" href="#about">Step inside the studio</a>
+        </div>
+        <div class="tea-art" aria-hidden="true">
+          <div class="tea-bowl"><span></span></div>
+          <div class="tea-shadow"></div>
+        </div>
+      </section>
+
+      <section class="intro" id="about" aria-labelledby="intro-title">
+        <p class="eyebrow">Welcome to Matcha Studio</p>
+        <h2 id="intro-title">A fresh take on your daily cup.</h2>
+        <p>
+          Discover the colors, flavors, and small details that make a matcha drink feel like yours.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Matcha Studio</span>
+      <span>Made for matcha moments.</span>
+    </footer>
+  </body>
+</html>
