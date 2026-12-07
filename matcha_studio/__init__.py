@@ -15,6 +15,14 @@ migrate = Migrate()
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY") if not test_config else "test-secret",
+        PASSWORD_RESET_LIFETIME_SECONDS=int(os.environ.get("PASSWORD_RESET_LIFETIME_SECONDS", "3600")),
+        SMTP_HOST=os.environ.get("SMTP_HOST", ""),
+        SMTP_PORT=int(os.environ.get("SMTP_PORT", "587")),
+        SMTP_USER=os.environ.get("SMTP_USER", ""),
+        SMTP_PASSWORD=os.environ.get("SMTP_PASSWORD", ""),
+        SMTP_FROM=os.environ.get("SMTP_FROM", ""),
+        SMTP_USE_TLS=os.environ.get("SMTP_USE_TLS", "true").lower() == "true",
         SQLALCHEMY_DATABASE_URI=URL.create(
             "mysql+pymysql",
             username=os.environ.get("DATABASE_USER"),
@@ -33,6 +41,13 @@ def create_app(test_config=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+
+    if not app.config.get("TESTING") and not os.environ.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY must be configured")
+
+    from matcha_studio.auth import register_auth_routes
+
+    register_auth_routes(app)
 
     @app.get("/")
     def home():

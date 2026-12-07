@@ -23,6 +23,10 @@ docker compose run --rm web flask --app matcha_studio:create_app db upgrade
 
 Open [http://localhost:5000](http://localhost:5000). The `web` service waits for the MySQL health check before startup. MySQL data is stored in the `mysql_data` Docker volume.
 
+## Account email and secrets
+
+Set `SECRET_KEY` to a secret value before starting the web service. Configure SMTP variables to deliver account-verification and password-reset email in a real environment. In local testing, verification and reset links are returned only through test responses and are not sent over SMTP.
+
 ## Database readiness
 
 `GET /health/ready` checks an actual MySQL connection. It returns HTTP 200 when MySQL is ready and HTTP 503 when it is unavailable; connection details are not returned to the caller.

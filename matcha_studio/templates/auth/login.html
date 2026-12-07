@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in — Matcha Studio</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sign in</h1>
+      <form method="post" action="{{ url_for('login') }}">
+        <label>Email <input type="email" name="email" required></label>
+        <label>Password <input type="password" name="password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p><a href="{{ url_for('password_reset_request') }}">Forgot your password?</a></p>
+    </main>
+  </body>
+</html>
