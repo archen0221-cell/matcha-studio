@@ -172,6 +172,11 @@ def register_auth_routes(app):
 
         member = db.session.get(Member, token.member_id)
         target_email = token.target_value or member.email
+        if member.pending_email is not None and target_email != member.pending_email:
+            token.used_at = _utcnow()
+            db.session.commit()
+            return jsonify(status="invalid_or_superseded"), 400
+
         if db.session.scalar(db.select(Member).where(Member.email == target_email, Member.id != member.id)):
             token.used_at = _utcnow()
             db.session.commit()
@@ -264,6 +269,13 @@ def register_auth_routes(app):
             return jsonify(status="duplicate", field="email", message="Email address is already registered."), 409
 
         member.pending_email = email
+        db.session.execute(
+            db.update(AccountToken).where(
+                AccountToken.member_id == member.id,
+                AccountToken.purpose == "email_verification",
+                AccountToken.used_at.is_(None),
+            ).values(used_at=_utcnow())
+        )
         db.session.flush()
         raw_token = _create_token(member, "email_verification", target_value=email)
         verification_url = url_for("verify_email", raw_token=raw_token, _external=not app.config.get("TESTING"))
