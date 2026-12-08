@@ -19,4 +19,6 @@ def test_migrations_initialize_a_fresh_mysql_database():
             "account_token",
             "favorites_collection",
             "favorites_recipe",
+            "recipe_variation",
+            "variation_ingredient",
         }.issubset(table_names)

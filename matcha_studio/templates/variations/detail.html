@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>{{ variation.name }} — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('favorites') }}">Favorites</a>
+        <a href="{{ url_for('variations') }}">My variations</a>
+      </nav>
+    </header>
+
+    <main id="main" class="recipe-detail">
+      <a class="back-link" href="{{ url_for('variations') }}">← My variations</a>
+      <header class="detail-heading">
+        <p class="eyebrow">Private variation</p>
+        <h1>{{ variation.name }}</h1>
+        <p>Based on
+          {% if variation.source_recipe %}
+            <a href="{{ url_for('recipe_detail', slug=variation.source_slug_snapshot) }}">{{ variation.source_title_snapshot }}</a>
+          {% else %}
+            {{ variation.source_title_snapshot }}
+          {% endif %}
+        </p>
+        <p>{{ variation.source_description_snapshot }}</p>
+        <p class="recipe-meta">{{ variation.source_prep_time_minutes }} minutes · {{ variation.source_servings }} serving{% if variation.source_servings != 1 %}s{% endif %}</p>
+      </header>
+
+      <div class="detail-columns">
+        <section aria-labelledby="ingredients-title">
+          <h2 id="ingredients-title">Your ingredients</h2>
+          <form method="post" action="{{ url_for('update_variation_ingredients', variation_id=variation.id) }}">
+            <ul class="ingredient-list">
+              {% for ingredient in variation.ingredients %}
+                <li>
+                  <label>
+                    <span>{{ ingredient.name }} ({{ ingredient.unit }})</span>
+                    <input type="number" name="quantity" min="0.01" step="0.01" value="{{ '%.2f'|format(ingredient.quantity) }}" required>
+                  </label>
+                </li>
+              {% endfor %}
+            </ul>
+            <button class="button" type="submit">Save quantities</button>
+          </form>
+        </section>
+        <section aria-labelledby="instructions-title">
+          <h2 id="instructions-title">Original instructions</h2>
+          <ol class="instruction-list">
+            {% for step in variation.source_instructions.splitlines() %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Matcha Studio</span>
+      <span>Made for matcha moments.</span>
+    </footer>
+  </body>
+</html>
