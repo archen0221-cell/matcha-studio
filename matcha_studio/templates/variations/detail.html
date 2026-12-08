@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f5f2e9">
     <title>{{ variation.name or "Untitled variation" }} — Matcha Studio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='variation_form.js') }}" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -40,18 +41,57 @@
       <div class="detail-columns">
         <section aria-labelledby="ingredients-title">
           <h2 id="ingredients-title">Your ingredients</h2>
-          <form method="post" action="{{ url_for('update_variation_ingredients', variation_id=variation.id) }}">
-            <ul class="ingredient-list">
+          <form class="recipe-form variation-ingredient-form" method="post" action="{{ url_for('update_variation_ingredients', variation_id=variation.id) }}">
+            <div id="variation-ingredient-rows">
               {% for ingredient in variation.ingredients %}
-                <li>
-                  <label>
-                    <span>{{ ingredient.name }} ({{ ingredient.unit }})</span>
-                    <input type="number" name="quantity" min="0.01" step="0.01" value="{{ '%.2f'|format(ingredient.quantity) }}" required>
+                <div class="ingredient-row">
+                  <label>Ingredient name
+                    <input name="ingredient_name" maxlength="120" value="{{ ingredient.name }}" required>
                   </label>
-                </li>
+                  <label>Quantity
+                    <input type="number" name="ingredient_quantity" min="0.01" step="0.01" value="{{ '%.2f'|format(ingredient.quantity) }}" required>
+                  </label>
+                  <label>Unit
+                    <select name="ingredient_unit" required>
+                      <option value="">Select a unit</option>
+                      {% for unit in supported_units %}
+                        <option value="{{ unit }}" {% if ingredient.unit == unit %}selected{% endif %}>{{ unit }}</option>
+                      {% endfor %}
+                      <option value="Other" {% if ingredient.unit not in supported_units %}selected{% endif %}>Other</option>
+                    </select>
+                  </label>
+                  <label>Other unit label
+                    <input name="ingredient_other_unit" maxlength="40" value="{{ ingredient.unit if ingredient.unit not in supported_units else '' }}">
+                  </label>
+                  <button class="button button-secondary" type="button" data-remove-ingredient>Remove</button>
+                </div>
               {% endfor %}
-            </ul>
-            <button class="button" type="submit">Save quantities</button>
+            </div>
+            <button class="button button-secondary" type="button" id="add-variation-ingredient">Add ingredient</button>
+            <button class="button" type="submit">Save ingredients</button>
+            <template id="variation-ingredient-row-template">
+              <div class="ingredient-row">
+                <label>Ingredient name
+                  <input name="ingredient_name" maxlength="120" required>
+                </label>
+                <label>Quantity
+                  <input type="number" name="ingredient_quantity" min="0.01" step="0.01" required>
+                </label>
+                <label>Unit
+                  <select name="ingredient_unit" required>
+                    <option value="">Select a unit</option>
+                    {% for unit in supported_units %}
+                      <option value="{{ unit }}">{{ unit }}</option>
+                    {% endfor %}
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>Other unit label
+                  <input name="ingredient_other_unit" maxlength="40">
+                </label>
+                <button class="button button-secondary" type="button" data-remove-ingredient>Remove</button>
+              </div>
+            </template>
           </form>
         </section>
         <section aria-labelledby="instructions-title">

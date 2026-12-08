@@ -507,6 +507,41 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+.variation-ingredient-form {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.variation-ingredient-form .ingredient-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+.variation-ingredient-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--sage-deep);
+  font-weight: 600;
+}
+
+.variation-ingredient-form input,
+.variation-ingredient-form select {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.variation-ingredient-form button {
+  justify-self: start;
+}
+
 .tag-options {
   display: flex;
   flex-wrap: wrap;
@@ -591,6 +626,10 @@ h1 {
   }
 
   .ingredient-row {
+    grid-template-columns: 1fr;
+  }
+
+  .variation-ingredient-form .ingredient-row {
     grid-template-columns: 1fr;
   }
 

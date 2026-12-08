@@ -5,6 +5,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from matcha_studio import db
 from matcha_studio.auth import _member_only, _utcnow
 from matcha_studio.catalog import CuratedRecipe
+from matcha_studio.community import SUPPORTED_UNITS
 
 
 class RecipeVariation(db.Model):
@@ -152,6 +153,7 @@ def register_variation_routes(app):
         return render_template(
             "variations/detail.html",
             variation=variation,
+            supported_units=sorted(SUPPORTED_UNITS - {"Other"}),
         )
 
     @app.post("/variations/<int:variation_id>/ingredients")
@@ -163,26 +165,64 @@ def register_variation_routes(app):
             return response
 
         variation = owned_variation(variation_id, member)
-        raw_quantities = request.form.getlist("quantity")
-        if len(raw_quantities) != len(variation.ingredients):
-            abort(400, description="Provide a quantity for each ingredient.")
-
-        try:
-            quantities = [Decimal(value) for value in raw_quantities]
-        except InvalidOperation:
-            abort(400, description="Quantities must be positive numbers.")
-
-        if any(
-            not quantity.is_finite()
-            or quantity <= 0
-            or quantity > Decimal("999999.99")
-            or quantity.as_tuple().exponent < -2
-            for quantity in quantities
+        names = request.form.getlist("ingredient_name")
+        raw_quantities = request.form.getlist("ingredient_quantity")
+        selected_units = request.form.getlist("ingredient_unit")
+        other_units = request.form.getlist("ingredient_other_unit")
+        if not (
+            len(names)
+            == len(raw_quantities)
+            == len(selected_units)
+            == len(other_units)
         ):
-            abort(400, description="Quantities must be positive numbers.")
+            abort(400, description="Provide matching values for each ingredient.")
 
-        for ingredient, quantity in zip(variation.ingredients, quantities):
-            ingredient.quantity = quantity
+        ingredients = []
+        for name, raw_quantity, selected_unit, other_unit in zip(
+            names, raw_quantities, selected_units, other_units
+        ):
+            name = name.strip()
+            raw_quantity = raw_quantity.strip()
+            selected_unit = selected_unit.strip()
+            other_unit = other_unit.strip()
+            if not name and not raw_quantity and not selected_unit and not other_unit:
+                continue
+            if not name or not raw_quantity or not selected_unit:
+                abort(400, description="Complete each ingredient line.")
+            if len(name) > 120 or selected_unit not in SUPPORTED_UNITS:
+                abort(400, description="Provide a valid ingredient name and unit.")
+            if selected_unit == "Other":
+                if not other_unit or len(other_unit) > 40:
+                    abort(400, description="Enter a label for the Other unit.")
+                selected_unit = other_unit
+
+            try:
+                quantity = Decimal(raw_quantity)
+            except InvalidOperation:
+                abort(400, description="Quantities must be positive numbers.")
+            if (
+                not quantity.is_finite()
+                or quantity <= 0
+                or quantity > Decimal("999999.99")
+                or quantity.as_tuple().exponent < -2
+            ):
+                abort(400, description="Quantities must be positive numbers.")
+            ingredients.append(
+                {"name": name, "quantity": quantity, "unit": selected_unit}
+            )
+
+        if not ingredients:
+            abort(400, description="Add at least one ingredient.")
+
+        variation.ingredients = [
+            VariationIngredient(
+                name=ingredient["name"],
+                quantity=ingredient["quantity"],
+                unit=ingredient["unit"],
+                position=position,
+            )
+            for position, ingredient in enumerate(ingredients)
+        ]
         db.session.commit()
         return redirect(
             url_for("variation_detail", variation_id=variation.id)
