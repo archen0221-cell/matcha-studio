@@ -288,6 +288,7 @@ def test_registration_form_is_available_to_guests(client):
     assert response.status_code == 200
     assert b"Create your account" in response.data
     assert b'<link rel="stylesheet" href="/static/style.css">' in response.data
+    _assert_home_brand_link(response)
 
 
 def test_login_form_loads_application_stylesheet(client):
@@ -296,6 +297,68 @@ def test_login_form_loads_application_stylesheet(client):
     assert response.status_code == 200
     assert b"Sign in" in response.data
     assert b'<link rel="stylesheet" href="/static/style.css">' in response.data
+    _assert_home_brand_link(response)
+
+
+def _assert_home_brand_link(response):
+    assert b'<a class="brand" href="/" aria-label="Matcha Studio home">' in response.data
+
+
+def _register_and_sign_in_member(client, email, display_name):
+    registration = client.post(
+        "/register",
+        data={
+            "email": email,
+            "display_name": display_name,
+            "password": "StrongPass!123",
+        },
+    )
+    assert registration.status_code == 201
+    client.get(registration.get_json()["verification_url"])
+
+    login = client.post(
+        "/login",
+        data={"email": email, "password": "StrongPass!123"},
+    )
+    assert login.status_code == 302
+
+
+def test_account_page_has_home_brand_link(client):
+    _register_and_sign_in_member(
+        client,
+        "home-link-account@example.com",
+        "HomeLinkAccount",
+    )
+
+    response = client.get("/account")
+
+    assert response.status_code == 200
+    _assert_home_brand_link(response)
+
+
+def test_password_reset_request_page_has_home_brand_link(client):
+    response = client.get("/password-reset/request")
+
+    assert response.status_code == 200
+    _assert_home_brand_link(response)
+
+
+def test_password_reset_form_has_home_brand_link(client):
+    _register_and_sign_in_member(
+        client,
+        "home-link-reset@example.com",
+        "HomeLinkReset",
+    )
+    request_reset = client.post(
+        "/password-reset/request",
+        data={"email": "home-link-reset@example.com"},
+    )
+    reset_url = request_reset.get_json()["reset_url"]
+
+    response = client.get(reset_url)
+
+    assert response.status_code == 200
+    _assert_home_brand_link(response)
 
 
 def test_old_pending_email_verification_cannot_replace_latest_pending_email(client):

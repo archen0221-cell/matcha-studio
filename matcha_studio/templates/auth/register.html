@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+    </header>
     <main>
       <h1>Create your account</h1>
       <form method="post" action="{{ url_for('register') }}">
