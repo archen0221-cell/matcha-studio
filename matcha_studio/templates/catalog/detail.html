@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>{{ recipe.title }} — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="recipe-detail">
+      <a class="back-link" href="{{ url_for('recipe_catalog') }}">← All recipes</a>
+      <header class="detail-heading">
+        <p class="eyebrow">{{ recipe.tags | map(attribute="name") | join(" · ") }}</p>
+        <h1>{{ recipe.title }}</h1>
+        <p>{{ recipe.description }}</p>
+        <p class="recipe-meta">{{ recipe.prep_time_minutes }} minutes · {{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %}</p>
+      </header>
+
+      <div class="detail-columns">
+        <section aria-labelledby="ingredients-title">
+          <h2 id="ingredients-title">Ingredients</h2>
+          <ul class="ingredient-list">
+            {% for ingredient in recipe.ingredients %}
+              <li><span>{{ ingredient.name }}</span><span>{{ "%.2f"|format(ingredient.quantity) }} {{ ingredient.unit }}</span></li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section aria-labelledby="instructions-title">
+          <h2 id="instructions-title">Instructions</h2>
+          <ol class="instruction-list">
+            {% for step in steps %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Matcha Studio</span>
+      <span>Made for matcha moments.</span>
+    </footer>
+  </body>
+</html>

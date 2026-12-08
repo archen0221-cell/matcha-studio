@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>Discover recipes — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">The Matcha collection</p>
+        <h1>Find your next matcha moment.</h1>
+        <p>Six thoughtfully prepared drinks for slow mornings and bright afternoons.</p>
+        <form class="recipe-search" method="get" action="{{ url_for('recipe_catalog') }}">
+          <label for="recipe-search">Search recipes or ingredients</label>
+          <div class="search-controls">
+            <input id="recipe-search" type="search" name="q" value="{{ search_text }}" placeholder="Try vanilla or oat milk">
+            <button class="button" type="submit">Search</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="recipe-grid" aria-label="Matcha recipes">
+        {% for recipe in recipes %}
+          <article class="recipe-card">
+            <p class="eyebrow">{{ recipe.tags | map(attribute="name") | join(" · ") }}</p>
+            <h2><a href="{{ url_for('recipe_detail', slug=recipe.slug) }}">{{ recipe.title }}</a></h2>
+            <p>{{ recipe.description }}</p>
+            <p class="recipe-meta">{{ recipe.prep_time_minutes }} min · {{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %}</p>
+            <a class="recipe-link" href="{{ url_for('recipe_detail', slug=recipe.slug) }}">View recipe <span aria-hidden="true">→</span></a>
+          </article>
+        {% else %}
+          <p class="empty-results">No recipes match that search. Try another title or ingredient.</p>
+        {% endfor %}
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Matcha Studio</span>
+      <span>Made for matcha moments.</span>
+    </footer>
+  </body>
+</html>

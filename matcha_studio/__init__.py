@@ -46,8 +46,10 @@ def create_app(test_config=None):
         raise RuntimeError("SECRET_KEY must be configured")
 
     from matcha_studio.auth import register_auth_routes
+    from matcha_studio.catalog import register_catalog_routes
 
     register_auth_routes(app)
+    register_catalog_routes(app)
 
     @app.get("/")
     def home():

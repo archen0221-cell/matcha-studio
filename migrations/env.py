@@ -2,6 +2,7 @@ import logging
 from logging.config import fileConfig
 
 from flask import current_app
+from matcha_studio import catalog  # noqa: F401
 
 from alembic import context
 

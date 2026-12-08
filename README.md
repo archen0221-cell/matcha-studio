@@ -23,6 +23,8 @@ docker compose run --rm web flask --app matcha_studio:create_app db upgrade
 
 Open [http://localhost:5000](http://localhost:5000). The `web` service waits for the MySQL health check before startup. MySQL data is stored in the `mysql_data` Docker volume.
 
+The curated recipe and controlled-tag seed data is installed by the catalog migration. Browse the catalog at [http://localhost:5000/recipes](http://localhost:5000/recipes); the homepage Discover link also opens it.
+
 ## Account email and secrets
 
 Set `SECRET_KEY` to a secret value before starting the web service. Configure SMTP variables to deliver account-verification and password-reset email in a real environment. In local testing, verification and reset links are returned only through test responses and are not sent over SMTP.
