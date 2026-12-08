@@ -128,3 +128,66 @@ Added migration coverage verifying that the variation name column allows `NULL`.
 - `a5665ee` — Add migration for optional variation names
 
 ### Documentation Commit
+e179fa0
+
+---
+
+## Defect 04 — Private Variations Cannot Add, Remove, or Swap Ingredients
+
+### Requirement Violated
+Issue 08 requires members to customize ingredients in private recipe variations, including adding, removing, swapping, and adjusting ingredient lines (PRD Story 54).
+
+### Original Behavior
+The private variation edit form supported quantity changes only. Ingredient names and units appeared as static text, and the update route required the submitted quantity count to match the existing number of ingredient rows.
+
+As a result:
+- Adding an ingredient caused HTTP 400.
+- Removing an ingredient caused HTTP 400.
+- Submitting replacement ingredient names and units returned HTTP 302, but the changes were ignored.
+- Editing existing quantities worked correctly.
+
+### Reproduction
+1. Log in as a member.
+2. Open an existing private recipe variation.
+3. Attempt to add an ingredient line and submit.
+4. Observe HTTP 400.
+5. Attempt to remove an ingredient line and submit.
+6. Observe HTTP 400.
+7. Attempt to replace an ingredient name and unit.
+8. Observe that the application redirects successfully but retains the original ingredient name and unit.
+
+### Root Cause
+The variation update route accepted quantity values only and required the number of submitted quantities to equal the number of existing ingredient rows. The detail template rendered ingredient names and units as static text, preventing members from editing them.
+
+### Fix Implemented
+Extended the private variation editing functionality to support:
+- Adding new ingredient lines.
+- Removing existing ingredient lines.
+- Swapping ingredients by editing their names and units.
+- Updating ingredient quantities.
+
+Added client-side form controls in `variation_form.js` and updated the variation detail template and styling.
+
+Server-side validation rejects empty or invalid submissions without changing saved ingredients. Updates remain scoped to the authenticated owner's selected variation and do not modify the original public recipe or other variations.
+
+No database migration was required because the existing variation-ingredient relationship already supported separate ingredient rows.
+
+### Regression Tests
+Added regression coverage in `test_variations.py` for ingredient customization, including adding, removing, swapping, and editing ingredient lines.
+
+Verified that:
+- The new add-ingredient regression test failed before the implementation.
+- Changes remain isolated to the selected variation.
+- The source recipe and another variation remain unchanged.
+- Existing ownership restrictions remain intact.
+
+### Verification
+- Focused Docker variation tests: **9 passed**.
+- Full Docker test suite: **52 passed**.
+- Task-file `git diff --check` passed.
+- No database migration required.
+
+### Fix Commit
+`1f682d5` — Support ingredient customization in private variations
+
+### Documentation Commit
