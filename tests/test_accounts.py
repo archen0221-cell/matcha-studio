@@ -287,6 +287,15 @@ def test_registration_form_is_available_to_guests(client):
 
     assert response.status_code == 200
     assert b"Create your account" in response.data
+    assert b'<link rel="stylesheet" href="/static/style.css">' in response.data
+
+
+def test_login_form_loads_application_stylesheet(client):
+    response = client.get("/login")
+
+    assert response.status_code == 200
+    assert b"Sign in" in response.data
+    assert b'<link rel="stylesheet" href="/static/style.css">' in response.data
 
 
 def test_old_pending_email_verification_cannot_replace_latest_pending_email(client):
