@@ -144,6 +144,9 @@ def register_auth_routes(app):
         )
         db.session.add(member)
         db.session.flush()
+        from matcha_studio.favorites import FavoritesCollection
+
+        db.session.add(FavoritesCollection(member_id=member.id))
         try:
             raw_token = _create_token(member, "email_verification", target_value=email)
         except IntegrityError:

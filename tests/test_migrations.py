@@ -14,4 +14,9 @@ def test_migrations_initialize_a_fresh_mysql_database():
         from matcha_studio import db
 
         table_names = set(inspect(db.engine).get_table_names())
-        assert {"member", "account_token"}.issubset(table_names)
+        assert {
+            "member",
+            "account_token",
+            "favorites_collection",
+            "favorites_recipe",
+        }.issubset(table_names)

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e9">
+    <title>Favorites — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('favorites') }}" aria-current="page">Favorites</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Your collection</p>
+        <h1>Favorites</h1>
+        <p>Recipes saved for another matcha moment.</p>
+      </section>
+
+      <section class="recipe-grid" aria-label="Favorite recipes">
+        {% for recipe in collection.recipes %}
+          <article class="recipe-card">
+            <p class="eyebrow">{{ recipe.tags | map(attribute="name") | join(" · ") }}</p>
+            <h2><a href="{{ url_for('recipe_detail', slug=recipe.slug) }}">{{ recipe.title }}</a></h2>
+            <p>{{ recipe.description }}</p>
+            <p class="recipe-meta">{{ recipe.prep_time_minutes }} min · {{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %}</p>
+            <form method="post" action="{{ url_for('remove_favorite', slug=recipe.slug) }}">
+              <input type="hidden" name="return_to" value="favorites">
+              <button class="button" type="submit">Remove from Favorites</button>
+            </form>
+          </article>
+        {% else %}
+          <p class="empty-results">No recipes saved yet. Discover a recipe to add it to Favorites.</p>
+        {% endfor %}
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Matcha Studio</span>
+      <span>Made for matcha moments.</span>
+    </footer>
+  </body>
+</html>

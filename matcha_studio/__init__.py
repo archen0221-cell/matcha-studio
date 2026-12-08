@@ -47,9 +47,11 @@ def create_app(test_config=None):
 
     from matcha_studio.auth import register_auth_routes
     from matcha_studio.catalog import register_catalog_routes
+    from matcha_studio.favorites import register_favorites_routes
 
     register_auth_routes(app)
     register_catalog_routes(app)
+    register_favorites_routes(app)
 
     @app.get("/")
     def home():

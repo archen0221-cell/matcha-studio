@@ -97,8 +97,16 @@ def register_catalog_routes(app):
         if recipe is None:
             abort(404)
 
+        from matcha_studio.auth import _member_only
+        from matcha_studio.favorites import _favorites_for
+
+        member, error, _ = _member_only()
+        collection = _favorites_for(member) if error is None else None
         return render_template(
             "catalog/detail.html",
             recipe=recipe,
             steps=recipe.instructions.splitlines(),
+            is_favorited=(
+                collection is not None and recipe in collection.recipes
+            ),
         )
