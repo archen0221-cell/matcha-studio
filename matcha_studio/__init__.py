@@ -45,13 +45,17 @@ def create_app(test_config=None):
     if not app.config.get("TESTING") and not os.environ.get("SECRET_KEY"):
         raise RuntimeError("SECRET_KEY must be configured")
 
+    from matcha_studio.admin import register_admin_commands
     from matcha_studio.auth import register_auth_routes
     from matcha_studio.catalog import register_catalog_routes
+    from matcha_studio.community import register_community_routes
     from matcha_studio.favorites import register_favorites_routes
     from matcha_studio.variations import register_variation_routes
 
     register_auth_routes(app)
+    register_admin_commands(app)
     register_catalog_routes(app)
+    register_community_routes(app)
     register_favorites_routes(app)
     register_variation_routes(app)
 

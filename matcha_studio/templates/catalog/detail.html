@@ -16,6 +16,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('community_recipes_mine') }}">My submissions</a>
         <a href="{{ url_for('favorites') }}">Favorites</a>
         <a href="{{ url_for('variations') }}">My variations</a>
         <a href="{{ url_for('login') }}">Sign in</a>
@@ -29,25 +30,31 @@
         <h1>{{ recipe.title }}</h1>
         <p>{{ recipe.description }}</p>
         <p class="recipe-meta">{{ recipe.prep_time_minutes }} minutes · {{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %}</p>
-        {% if is_favorited %}
-          <form method="post" action="{{ url_for('remove_favorite', slug=recipe.slug) }}">
-            <button class="button" type="submit">Remove from Favorites</button>
-          </form>
+        {% if is_community_recipe %}
+          <p>Community recipe</p>
         {% else %}
-          <form method="post" action="{{ url_for('add_favorite', slug=recipe.slug) }}">
-            <button class="button" type="submit">Add to Favorites</button>
-          </form>
+          {% if is_favorited %}
+            <form method="post" action="{{ url_for('remove_favorite', slug=recipe.slug) }}">
+              <button class="button" type="submit">Remove from Favorites</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('add_favorite', slug=recipe.slug) }}">
+              <button class="button" type="submit">Add to Favorites</button>
+            </form>
+          {% endif %}
         {% endif %}
       </header>
 
-      <section class="variation-prompt" aria-labelledby="variation-title">
-        <h2 id="variation-title">Make it your own</h2>
-        <form method="post" action="{{ url_for('create_variation', slug=recipe.slug) }}">
-          <label for="variation-name">Variation name</label>
-          <input id="variation-name" name="name" maxlength="80" required>
-          <button class="button" type="submit">Save private variation</button>
-        </form>
-      </section>
+      {% if not is_community_recipe %}
+        <section class="variation-prompt" aria-labelledby="variation-title">
+          <h2 id="variation-title">Make it your own</h2>
+          <form method="post" action="{{ url_for('create_variation', slug=recipe.slug) }}">
+            <label for="variation-name">Variation name</label>
+            <input id="variation-name" name="name" maxlength="80" required>
+            <button class="button" type="submit">Save private variation</button>
+          </form>
+        </section>
+      {% endif %}
 
       <div class="detail-columns">
         <section aria-labelledby="ingredients-title">

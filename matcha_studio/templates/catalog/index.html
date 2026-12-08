@@ -16,6 +16,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('community_recipes_mine') }}">My submissions</a>
         <a href="{{ url_for('favorites') }}">Favorites</a>
         <a href="{{ url_for('variations') }}">My variations</a>
         <a href="{{ url_for('login') }}">Sign in</a>
@@ -26,7 +27,7 @@
       <section class="catalog-heading">
         <p class="eyebrow">The Matcha collection</p>
         <h1>Find your next matcha moment.</h1>
-        <p>Six thoughtfully prepared drinks for slow mornings and bright afternoons.</p>
+        <p>Explore curated favorites and drinks created by the Matcha Studio community.</p>
         <form class="recipe-search" method="get" action="{{ url_for('recipe_catalog') }}">
           <label for="recipe-search">Search recipes or ingredients</label>
           <div class="search-controls">

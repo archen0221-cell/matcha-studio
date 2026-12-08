@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if recipe %}Edit{% else %}Create{% endif %} recipe — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='community_form.js') }}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('community_recipes_mine') }}">My submissions</a>
+        <a href="{{ url_for('favorites') }}">Favorites</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Community recipes</p>
+        <h1>{% if recipe %}Edit your recipe{% else %}Create a recipe draft{% endif %}</h1>
+        <p>Drafts stay private until you submit them for review.</p>
+        {% if recipe and recipe.status == "rejected" %}
+          <p><strong>Review reason:</strong> {{ recipe.rejection_reason }}</p>
+          {% if recipe.rejection_explanation %}
+            <p>{{ recipe.rejection_explanation }}</p>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <form class="recipe-form" method="post"
+            action="{% if recipe %}{{ url_for('community_recipe_edit', recipe_id=recipe.id) }}{% else %}{{ url_for('community_recipe_new') }}{% endif %}">
+        <label>Recipe title
+          <input name="title" maxlength="160" required value="{{ recipe.title if recipe else '' }}">
+        </label>
+        <label>Description
+          <textarea name="description" maxlength="500" rows="2">{{ recipe.description if recipe else '' }}</textarea>
+        </label>
+        <div class="form-grid">
+          <label>Preparation time (minutes)
+            <input type="number" name="prep_time_minutes" min="1" required value="{{ recipe.prep_time_minutes if recipe else '' }}">
+          </label>
+          <label>Servings
+            <input type="number" name="servings" min="1" required value="{{ recipe.servings if recipe else '' }}">
+          </label>
+        </div>
+        <label>Preparation instructions
+          <textarea name="instructions" rows="5" required>{{ recipe.instructions if recipe else '' }}</textarea>
+        </label>
+
+        <fieldset class="tag-options">
+          <legend>Recipe tags (choose at least one)</legend>
+          {% for tag in tags %}
+            <label>
+              <input type="checkbox" name="tag_slugs" value="{{ tag.slug }}"
+                {% if recipe and tag in recipe.tags %}checked{% endif %}>
+              {{ tag.name }}
+            </label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+          <legend>Ingredients</legend>
+          <div id="ingredient-rows">
+            {% if recipe %}
+              {% for ingredient in recipe.ingredients %}
+                <div class="ingredient-row">
+                  <label>Ingredient name
+                    <input name="ingredient_name" maxlength="120" required value="{{ ingredient.name }}">
+                  </label>
+                  <label>Quantity
+                    <input type="number" name="ingredient_quantity" min="0.01" step="0.01" required value="{{ ingredient.quantity }}">
+                  </label>
+                  <label>Unit
+                    <select name="ingredient_unit" required>
+                      {% for unit in supported_units %}
+                        <option value="{{ unit }}" {% if ingredient.unit == unit %}selected{% endif %}>{{ unit }}</option>
+                      {% endfor %}
+                      <option value="Other" {% if ingredient.unit not in supported_units %}selected{% endif %}>Other</option>
+                    </select>
+                  </label>
+                  <label>Other unit label
+                    <input name="ingredient_other_unit" maxlength="40" value="{{ ingredient.unit if ingredient.unit not in supported_units else '' }}">
+                  </label>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="ingredient-row">
+                <label>Ingredient name
+                  <input name="ingredient_name" maxlength="120" required>
+                </label>
+                <label>Quantity
+                  <input type="number" name="ingredient_quantity" min="0.01" step="0.01" required>
+                </label>
+                <label>Unit
+                  <select name="ingredient_unit" required>
+                    {% for unit in supported_units %}
+                      <option value="{{ unit }}">{{ unit }}</option>
+                    {% endfor %}
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>Other unit label
+                  <input name="ingredient_other_unit" maxlength="40">
+                </label>
+              </div>
+            {% endif %}
+          </div>
+          <button class="button button-secondary" type="button" id="add-ingredient">Add another ingredient</button>
+          <template id="ingredient-row-template">
+            <div class="ingredient-row">
+              <label>Ingredient name
+                <input name="ingredient_name" maxlength="120" required>
+              </label>
+              <label>Quantity
+                <input type="number" name="ingredient_quantity" min="0.01" step="0.01" required>
+              </label>
+              <label>Unit
+                <select name="ingredient_unit" required>
+                  {% for unit in supported_units %}
+                    <option value="{{ unit }}">{{ unit }}</option>
+                  {% endfor %}
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Other unit label
+                <input name="ingredient_other_unit" maxlength="40">
+              </label>
+            </div>
+          </template>
+        </fieldset>
+
+        <button class="button" type="submit">Save draft</button>
+        <a class="back-link" href="{{ url_for('community_recipes_mine') }}">Cancel</a>
+      </form>
+    </main>
+  </body>
+</html>

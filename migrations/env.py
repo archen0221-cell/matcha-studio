@@ -2,7 +2,9 @@ import logging
 from logging.config import fileConfig
 
 from flask import current_app
+from matcha_studio import admin  # noqa: F401
 from matcha_studio import catalog  # noqa: F401
+from matcha_studio import community  # noqa: F401
 from matcha_studio import favorites  # noqa: F401
 from matcha_studio import variations  # noqa: F401
 

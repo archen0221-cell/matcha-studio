@@ -21,4 +21,12 @@ def test_migrations_initialize_a_fresh_mysql_database():
             "favorites_recipe",
             "recipe_variation",
             "variation_ingredient",
+            "admin_bootstrap",
+            "community_recipe",
+            "community_recipe_ingredient",
+            "community_recipe_tag",
         }.issubset(table_names)
+        member_columns = {
+            column["name"] for column in inspect(db.engine).get_columns("member")
+        }
+        assert "is_admin" in member_columns

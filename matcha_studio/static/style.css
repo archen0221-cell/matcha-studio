@@ -86,6 +86,8 @@ a:focus-visible {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: clamp(1rem, 3vw, 2rem);
 }
 
@@ -400,6 +402,106 @@ h1 {
   color: var(--muted);
 }
 
+.recipe-form,
+.submission-list {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 54rem;
+  margin: 0 auto;
+}
+
+.recipe-form {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--paper);
+}
+
+.recipe-form label,
+.ingredient-row label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--sage-deep);
+  font-weight: 600;
+}
+
+.recipe-form input,
+.recipe-form select,
+.recipe-form textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.form-grid,
+.ingredient-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ingredient-row {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  border: 1px solid var(--line);
+}
+
+.tag-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+}
+
+.tag-options input {
+  width: auto;
+}
+
+.submission-card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--paper);
+}
+
+.submission-card h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.8rem;
+}
+
+.submission-card form {
+  display: inline-block;
+  margin: 0.5rem 0.4rem 0 0;
+}
+
+.status-pill {
+  color: var(--sage);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.button-secondary {
+  border-color: var(--sage);
+  background: transparent;
+  color: var(--sage-deep);
+}
+
+.button-secondary:hover {
+  color: white;
+}
+
 @media (max-width: 700px) {
   .site-header,
   .site-footer {
@@ -412,6 +514,10 @@ h1 {
   }
 
   .detail-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .ingredient-row {
     grid-template-columns: 1fr;
   }
 

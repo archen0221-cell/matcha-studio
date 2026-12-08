@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Review {{ recipe.title }} — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('admin_community_recipes') }}">Review queue</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Submitted by {{ recipe.owner.display_name }}</p>
+        <h1>{{ recipe.title }}</h1>
+        <p>{{ recipe.description }}</p>
+        <p class="recipe-meta">{{ recipe.prep_time_minutes }} minutes · {{ recipe.servings }} servings</p>
+      </section>
+      <div class="detail-columns">
+        <section>
+          <h2>Ingredients</h2>
+          <ul class="ingredient-list">
+            {% for ingredient in recipe.ingredients %}
+              <li><span>{{ ingredient.name }}</span><span>{{ ingredient.quantity }} {{ ingredient.unit }}</span></li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section>
+          <h2>Instructions</h2>
+          <ol class="instruction-list">
+            {% for step in recipe.instructions.splitlines() %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </section>
+      </div>
+
+      <form class="recipe-form" method="post" action="{{ url_for('admin_approve_community_recipe', recipe_id=recipe.id) }}">
+        <fieldset class="tag-options">
+          <legend>Confirm or correct recipe tags</legend>
+          {% for tag in tags %}
+            <label>
+              <input type="checkbox" name="tag_slugs" value="{{ tag.slug }}" {% if tag in recipe.tags %}checked{% endif %}>
+              {{ tag.name }}
+            </label>
+          {% endfor %}
+        </fieldset>
+        <button class="button" type="submit">Approve and publish</button>
+      </form>
+
+      <form class="recipe-form" method="post" action="{{ url_for('admin_reject_community_recipe', recipe_id=recipe.id) }}">
+        <label>Rejection reason
+          <select name="reason" required>
+            <option value="">Choose a reason</option>
+            {% for reason in rejection_reasons %}
+              <option value="{{ reason }}">{{ reason }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Explanation (required for Other)
+          <textarea name="explanation" rows="3"></textarea>
+        </label>
+        <button class="button button-secondary" type="submit">Reject with feedback</button>
+      </form>
+    </main>
+  </body>
+</html>

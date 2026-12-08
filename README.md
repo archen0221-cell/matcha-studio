@@ -29,6 +29,16 @@ The curated recipe and controlled-tag seed data is installed by the catalog migr
 
 Set `SECRET_KEY` to a secret value before starting the web service. Configure SMTP variables to deliver account-verification and password-reset email in a real environment. In local testing, verification and reset links are returned only through test responses and are not sent over SMTP.
 
+## Community recipes
+
+After applying database migrations (see below), register and verify the account that will become the first Admin, then run this one-time bootstrap command:
+
+```powershell
+docker compose run --rm web flask --app matcha_studio:create_app admin bootstrap admin@example.com
+```
+
+Members can save private drafts at `/community-recipes/mine` and submit them for review. Admins review Pending submissions at `/admin/community-recipes`; only approved recipes appear in public discovery. This release supports initial Admin bootstrap and moderation, but not granting or revoking Admin access for other accounts.
+
 ## Database readiness
 
 `GET /health/ready` checks an actual MySQL connection. It returns HTTP 200 when MySQL is ready and HTTP 503 when it is unavailable; connection details are not returned to the caller.

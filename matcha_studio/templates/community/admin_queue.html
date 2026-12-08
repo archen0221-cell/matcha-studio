@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recipe review queue — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('admin_community_recipes') }}">Review queue</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Admin review</p>
+        <h1>Pending community recipes</h1>
+      </section>
+      <section class="submission-list" aria-label="Pending recipes">
+        {% for recipe in recipes %}
+          <article class="submission-card">
+            <p class="status-pill">Pending</p>
+            <h2>{{ recipe.title }}</h2>
+            <p>Submitted by {{ recipe.owner.display_name }}</p>
+            <p>{{ recipe.description }}</p>
+            <a class="button" href="{{ url_for('admin_community_recipe_review', recipe_id=recipe.id) }}">Review recipe</a>
+          </article>
+        {% else %}
+          <p class="empty-results">There are no recipes awaiting review.</p>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

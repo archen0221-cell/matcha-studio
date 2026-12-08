@@ -29,6 +29,9 @@ class Member(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     pending_email = db.Column(db.String(254), nullable=True)
     verified_at = db.Column(db.DateTime, nullable=True)
+    is_admin = db.Column(
+        db.Boolean, nullable=False, default=False, server_default="0"
+    )
     created_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
 
 

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My recipe submissions — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('community_recipes_mine') }}">My submissions</a>
+        <a href="{{ url_for('favorites') }}">Favorites</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Your creations</p>
+        <h1>My recipe submissions</h1>
+        <p>Drafts and review decisions are private to your account.</p>
+        <a class="button" href="{{ url_for('community_recipe_new') }}">Create a recipe</a>
+      </section>
+
+      <section class="submission-list" aria-label="Your recipe submissions">
+        {% for recipe in recipes %}
+          <article class="submission-card">
+            <p class="status-pill">{{ recipe.status|title }}</p>
+            <h2>{{ recipe.title }}</h2>
+            <p>{{ recipe.description }}</p>
+            {% if recipe.status == "rejected" %}
+              <p><strong>Review reason:</strong> {{ recipe.rejection_reason }}</p>
+              {% if recipe.rejection_explanation %}
+                <p>{{ recipe.rejection_explanation }}</p>
+              {% endif %}
+            {% endif %}
+
+            {% if recipe.status in ("draft", "rejected") %}
+              <a class="button" href="{{ url_for('community_recipe_edit', recipe_id=recipe.id) }}">Edit draft</a>
+              <form method="post" action="{{ url_for('community_recipe_submit', recipe_id=recipe.id) }}">
+                <button class="button" type="submit">Submit for review</button>
+              </form>
+              <form method="post" action="{{ url_for('community_recipe_delete', recipe_id=recipe.id) }}">
+                <button class="button button-secondary" type="submit">Delete draft</button>
+              </form>
+            {% elif recipe.status == "pending" %}
+              <p>Your recipe is awaiting Admin review.</p>
+              <form method="post" action="{{ url_for('community_recipe_withdraw', recipe_id=recipe.id) }}">
+                <button class="button button-secondary" type="submit">Withdraw to Draft</button>
+              </form>
+            {% else %}
+              <p>This recipe is approved and visible in Discover.</p>
+            {% endif %}
+          </article>
+        {% else %}
+          <p class="empty-results">You have no recipe submissions yet.</p>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>
