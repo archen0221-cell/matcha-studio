@@ -1,3 +1,6 @@
+# Walk-through Video
+https://virginiatech-my.sharepoint.com/:v:/g/personal/achen221_vt_edu/IQAPl-cPbaG6Qp3eSZZxJyg_ASzthvjXMVdJyR23Ut_CjYM?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=BiJBcS
+
 # Matcha Studio
 
 Matcha Studio is a Flask application backed by MySQL. Run the application, migrations, and tests through Docker Compose; Python does not need to be installed on the Windows host.

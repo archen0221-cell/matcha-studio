@@ -39,6 +39,94 @@ def test_visitor_can_register_verify_and_sign_in(client):
         assert check_password_hash(member.password_hash, "StrongPass!123")
 
 
+def test_local_debug_registration_skips_email_verification(client):
+    client.application.config.update(
+        DEBUG=True,
+        TESTING=False,
+        SMTP_HOST="",
+    )
+
+    registration = client.post(
+        "/register",
+        data={
+            "email": "local-dev@example.com",
+            "display_name": "LocalDevMember",
+            "password": "StrongPass!123",
+        },
+    )
+
+    assert registration.status_code == 201
+    assert b"Email verification is skipped" in registration.data
+    assert b"Verify email address" not in registration.data
+
+    login = client.post(
+        "/login",
+        data={
+            "email": "local-dev@example.com",
+            "password": "StrongPass!123",
+        },
+    )
+    assert login.status_code == 302
+    assert login.headers["Location"].endswith("/account")
+    assert client.get("/account").status_code == 200
+
+
+def test_local_debug_allows_existing_unverified_member_to_sign_in(client):
+    registration = client.post(
+        "/register",
+        data={
+            "email": "existing-unverified@example.com",
+            "display_name": "ExistingUnverifiedMember",
+            "password": "StrongPass!123",
+        },
+    )
+    assert registration.status_code == 201
+    assert registration.get_json()["status"] == "verification_required"
+
+    client.application.config["DEBUG"] = True
+    login = client.post(
+        "/login",
+        data={
+            "email": "existing-unverified@example.com",
+            "password": "StrongPass!123",
+        },
+    )
+
+    assert login.status_code == 302
+    assert login.headers["Location"].endswith("/account")
+    assert client.get("/account").status_code == 200
+
+
+def test_registration_without_smtp_fails_clearly_outside_debug_mode(client):
+    client.application.config.update(
+        DEBUG=False,
+        TESTING=False,
+        SMTP_HOST="",
+    )
+
+    registration = client.post(
+        "/register",
+        data={
+            "email": "no-smtp@example.com",
+            "display_name": "NoSmtpMember",
+            "password": "StrongPass!123",
+        },
+    )
+
+    assert registration.status_code == 503
+    assert b"Email verification is not configured" in registration.data
+    assert b"Verify email address" not in registration.data
+
+    with client.application.app_context():
+        from matcha_studio import db
+        from matcha_studio.auth import Member
+
+        member = db.session.scalar(
+            db.select(Member).where(Member.email == "no-smtp@example.com")
+        )
+        assert member is None
+
+
 def test_password_reset_link_recovers_access_and_cannot_be_reused(client):
     registration = client.post(
         "/register",

@@ -110,7 +110,7 @@ def _member_only():
     member = _current_member()
     if member is None:
         return None, jsonify(status="login_required"), 401
-    if member.verified_at is None:
+    if member.verified_at is None and not current_app.debug:
         return None, jsonify(status="email_verification_required"), 403
     return member, None, None
 
@@ -140,6 +140,19 @@ def register_auth_routes(app):
             message = "Email address is already registered." if field == "email" else "Display name is already registered."
             return jsonify(status="duplicate", field=field, message=message), 409
 
+        if (
+            not app.config.get("TESTING")
+            and not app.debug
+            and not app.config.get("SMTP_HOST")
+        ):
+            return render_template(
+                "auth/register.html",
+                registration_message=(
+                    "Email verification is not configured. Please contact the "
+                    "site administrator before creating an account."
+                ),
+            ), 503
+
         member = Member(
             email=email,
             display_name=display_name,
@@ -150,18 +163,47 @@ def register_auth_routes(app):
         from matcha_studio.favorites import FavoritesCollection
 
         db.session.add(FavoritesCollection(member_id=member.id))
+        local_debug_bypass = app.debug and not app.config.get("TESTING")
         try:
-            raw_token = _create_token(member, "email_verification", target_value=email)
+            if local_debug_bypass:
+                db.session.commit()
+                verification_url = None
+            else:
+                raw_token = _create_token(
+                    member, "email_verification", target_value=email
+                )
+                verification_url = url_for(
+                    "verify_email",
+                    raw_token=raw_token,
+                    _external=not app.config.get("TESTING"),
+                )
         except IntegrityError:
             db.session.rollback()
             return jsonify(status="duplicate", field="account", message="Email address or display name is already registered."), 409
-        verification_url = url_for("verify_email", raw_token=raw_token, _external=not app.config.get("TESTING"))
-        _send_account_email(app, email, "Verify your Matcha Studio email", f"Verify your email:\n{verification_url}")
+        if verification_url is not None:
+            _send_account_email(
+                app,
+                email,
+                "Verify your Matcha Studio email",
+                f"Verify your email:\n{verification_url}",
+            )
 
         payload = {"status": "verification_required"}
+        if local_debug_bypass:
+            return render_template(
+                "auth/register.html",
+                registration_message=(
+                    "Email verification is skipped in local debug mode. "
+                    "You can sign in now."
+                ),
+            ), 201
         if app.config.get("TESTING"):
             payload["verification_url"] = verification_url
-        return jsonify(payload), 201
+            return jsonify(payload), 201
+        return render_template(
+            "auth/register.html",
+            registration_message="Account created. Check your email to verify it.",
+        ), 201
 
     @app.get("/verify-email/<raw_token>")
     def verify_email(raw_token):
@@ -209,7 +251,7 @@ def register_auth_routes(app):
         member = db.session.scalar(db.select(Member).where(Member.email == email))
         if member is None or not check_password_hash(member.password_hash, password):
             return jsonify(status="invalid_credentials", message="Email or password is incorrect."), 401
-        if member.verified_at is None:
+        if member.verified_at is None and not app.debug:
             return jsonify(status="email_verification_required", message="Verify your email before signing in."), 403
 
         session.clear()
