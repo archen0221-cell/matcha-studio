@@ -32,7 +32,7 @@
         {% for variation in variations %}
           <article class="recipe-card">
             <p class="eyebrow">Private variation</p>
-            <h2><a href="{{ url_for('variation_detail', variation_id=variation.id) }}">{{ variation.name }}</a></h2>
+            <h2><a href="{{ url_for('variation_detail', variation_id=variation.id) }}">{{ variation.name or "Untitled variation" }}</a></h2>
             <p>Based on
               {% if variation.source_recipe %}
                 <a href="{{ url_for('recipe_detail', slug=variation.source_slug_snapshot) }}">{{ variation.source_title_snapshot }}</a>

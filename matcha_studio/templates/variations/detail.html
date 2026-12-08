@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f2e9">
-    <title>{{ variation.name }} — Matcha Studio</title>
+    <title>{{ variation.name or "Untitled variation" }} — Matcha Studio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
@@ -25,7 +25,7 @@
       <a class="back-link" href="{{ url_for('variations') }}">← My variations</a>
       <header class="detail-heading">
         <p class="eyebrow">Private variation</p>
-        <h1>{{ variation.name }}</h1>
+        <h1>{{ variation.name or "Untitled variation" }}</h1>
         <p>Based on
           {% if variation.source_recipe %}
             <a href="{{ url_for('recipe_detail', slug=variation.source_slug_snapshot) }}">{{ variation.source_title_snapshot }}</a>

@@ -33,3 +33,9 @@ def test_migrations_initialize_a_fresh_mysql_database():
             column["name"] for column in inspect(db.engine).get_columns("member")
         }
         assert "is_admin" in member_columns
+        variation_name = next(
+            column
+            for column in inspect(db.engine).get_columns("recipe_variation")
+            if column["name"] == "name"
+        )
+        assert variation_name["nullable"]

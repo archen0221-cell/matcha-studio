@@ -51,6 +51,27 @@ def test_member_can_create_and_revisit_a_named_private_variation(client):
     assert b"Classic Matcha" in listing.data
 
 
+def test_member_can_create_an_unnamed_private_variation(client):
+    _sign_in_member(client, "unnamed-variation@example.com", "UnnamedVariation")
+
+    creation = client.post(
+        "/recipes/classic-matcha/variations",
+        data={},
+        follow_redirects=False,
+    )
+
+    assert creation.status_code == 302
+    detail = client.get(creation.headers["Location"])
+    assert b"<title>Untitled variation" in detail.data
+    assert b"<h1>Untitled variation</h1>" in detail.data
+    assert b"Based on" in detail.data
+    assert b"Classic Matcha" in detail.data
+
+    listing = client.get("/variations")
+    assert b"Untitled variation" in listing.data
+    assert b"Classic Matcha" in listing.data
+
+
 def test_member_can_edit_variation_quantities_without_changing_source(client):
     _sign_in_member(client, "quantity@example.com", "QuantityMember")
     creation = client.post(

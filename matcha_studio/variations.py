@@ -22,7 +22,7 @@ class RecipeVariation(db.Model):
         db.ForeignKey("curated_recipe.id", ondelete="SET NULL"),
         nullable=True,
     )
-    name = db.Column(db.String(80), nullable=False)
+    name = db.Column(db.String(80), nullable=True)
     source_title_snapshot = db.Column(db.String(160), nullable=False)
     source_slug_snapshot = db.Column(db.String(120), nullable=False)
     source_description_snapshot = db.Column(db.String(500), nullable=False)
@@ -110,9 +110,9 @@ def register_variation_routes(app):
         if source is None:
             abort(404)
 
-        name = request.form.get("name", "").strip()
-        if not 1 <= len(name) <= 80:
-            abort(400, description="Variation name must be 1 to 80 characters.")
+        name = request.form.get("name", "").strip() or None
+        if name is not None and len(name) > 80:
+            abort(400, description="Variation name cannot exceed 80 characters.")
 
         variation = RecipeVariation(
             owner_id=member.id,

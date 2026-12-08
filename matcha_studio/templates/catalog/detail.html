@@ -51,7 +51,7 @@
           <h2 id="variation-title">Make it your own</h2>
           <form method="post" action="{{ url_for('create_variation', slug=recipe.slug) }}">
             <label for="variation-name">Variation name</label>
-            <input id="variation-name" name="name" maxlength="80" required>
+            <input id="variation-name" name="name" maxlength="80">
             <button class="button" type="submit">Save private variation</button>
           </form>
         </section>
