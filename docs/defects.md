@@ -78,4 +78,53 @@ Updated account-page tests to verify that both responses reference the styleshee
 `be1d19ef4b2ead232a1bc374fa087f86c4944169`
 
 ### Documentation Commit
-To be added after this entry is saved and committed.
+d114e0c
+
+---
+
+## Defect 03 — Private Recipe Variations Require a Name
+
+### Requirement Violated
+Issue 08 explicitly allows members to create private recipe variations with optional names. A variation should be saved even when the member leaves the name field blank.
+
+### Original Behavior
+The variation creation form required a name, the model disallowed `NULL` values, and the creation route rejected empty names. Submitting the form without a name returned HTTP 400 instead of creating the variation.
+
+### Reproduction
+1. Log in as a member.
+2. Open a curated recipe.
+3. Select the option to create a private variation.
+4. Leave the variation name blank and submit the form.
+5. Observe that the application returns HTTP 400 rather than saving the variation.
+
+### Root Cause
+The implementation treated variation names as mandatory in multiple places:
+- The variation model defined the name field as non-nullable.
+- The creation route rejected empty or missing names.
+- The creation form marked the name field as required.
+
+### Fix Implemented
+Updated the variation model and creation validation to allow missing or whitespace-only names, storing them as `NULL`. The form no longer requires a name.
+
+Unnamed variations display **"Untitled variation"** in the variations list and detail page. The original source recipe title remains stored separately and is not overwritten by the fallback label.
+
+A database migration was added to make the variation name column nullable. The migration downgrade assigns a fallback label to unnamed variations before restoring the non-null constraint.
+
+### Regression Test
+Added a regression test that verifies a member can create a variation without entering a name and access the saved variation afterward. Existing named-variation coverage was preserved.
+
+Added migration coverage verifying that the variation name column allows `NULL`.
+
+### Verification
+- Regression test failed before the fix because the application returned HTTP 400 instead of HTTP 302.
+- Docker migration applied successfully.
+- Focused variation and migration tests: **6 passed**.
+- Full Docker test suite: **48 passed**.
+- `git diff --check` passed.
+- Final implementation diff reviewed.
+
+### Fix Commits
+- `985c214` — Allow optional names for private variations
+- `a5665ee` — Add migration for optional variation names
+
+### Documentation Commit
