@@ -49,6 +49,7 @@ def create_app(test_config=None):
     from matcha_studio.auth import register_auth_routes
     from matcha_studio.catalog import register_catalog_routes
     from matcha_studio.community import register_community_routes
+    from matcha_studio.conversions import register_conversion_routes
     from matcha_studio.favorites import register_favorites_routes
     from matcha_studio.variations import register_variation_routes
 
@@ -56,6 +57,7 @@ def create_app(test_config=None):
     register_admin_commands(app)
     register_catalog_routes(app)
     register_community_routes(app)
+    register_conversion_routes(app)
     register_favorites_routes(app)
     register_variation_routes(app)
 

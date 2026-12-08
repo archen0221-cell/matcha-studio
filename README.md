@@ -39,6 +39,10 @@ docker compose run --rm web flask --app matcha_studio:create_app admin bootstrap
 
 Members can save private drafts at `/community-recipes/mine` and submit them for review. Admins review Pending submissions at `/admin/community-recipes`; only approved recipes appear in public discovery. This release supports initial Admin bootstrap and moderation, but not granting or revoking Admin access for other accounts.
 
+Admins can maintain ingredient aliases and reliable gram-per-unit factors at `/admin/conversions`. Recipe detail pages let visitors switch between the original quantities and supported gram equivalents; unsupported ingredient/unit pairs remain in their original units.
+
+Mass units `g`, `kg`, `oz`, and `lb` use standard mass conversions. Water uses the documented `mL`, `L`, `tsp`, `tbsp`, and `US cup` factors; other volume and count units need an Admin-maintained ingredient factor before a gram equivalent is shown.
+
 ## Database readiness
 
 `GET /health/ready` checks an actual MySQL connection. It returns HTTP 200 when MySQL is ready and HTTP 503 when it is unavailable; connection details are not returned to the caller.

@@ -25,6 +25,9 @@ def test_migrations_initialize_a_fresh_mysql_database():
             "community_recipe",
             "community_recipe_ingredient",
             "community_recipe_tag",
+            "conversion_ingredient",
+            "conversion_ingredient_alias",
+            "ingredient_conversion_factor",
         }.issubset(table_names)
         member_columns = {
             column["name"] for column in inspect(db.engine).get_columns("member")

@@ -130,6 +130,8 @@ def register_catalog_routes(app):
         if recipe is None:
             abort(404)
 
+        from matcha_studio.conversions import grams_for_ingredient
+
         is_favorited = False
         if not is_community_recipe:
             from matcha_studio.auth import _member_only
@@ -144,4 +146,8 @@ def register_catalog_routes(app):
             steps=recipe.instructions.splitlines(),
             is_favorited=is_favorited,
             is_community_recipe=is_community_recipe,
+            gram_values=[
+                grams_for_ingredient(ingredient)
+                for ingredient in recipe.ingredients
+            ],
         )

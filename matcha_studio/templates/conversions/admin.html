@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingredient conversions — Matcha Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Matcha Studio home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Matcha Studio</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('recipe_catalog') }}">Discover</a>
+        <a href="{{ url_for('admin_community_recipes') }}">Review queue</a>
+        <a href="{{ url_for('admin_conversion_settings') }}">Conversions</a>
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main" class="catalog-main">
+      <section class="catalog-heading">
+        <p class="eyebrow">Admin settings</p>
+        <h1>Ingredient gram conversions</h1>
+        <p>Only add factors supported by a reliable ingredient-specific measurement.</p>
+      </section>
+
+      <form class="recipe-form" method="post" action="{{ url_for('save_conversion_reference') }}">
+        <label>Canonical ingredient
+          <input name="canonical_name" maxlength="120" required>
+        </label>
+        <label>Recognized ingredient name or alias
+          <input name="alias" maxlength="120" required>
+        </label>
+        <div class="form-grid">
+          <label>Unit (optional)
+            <input name="unit" maxlength="40" placeholder="mL, tbsp, piece">
+          </label>
+          <label>Grams per unit (optional)
+            <input type="number" name="grams_per_unit" min="0.0001" step="0.0001">
+          </label>
+        </div>
+        <p class="field-help">Enter both unit and factor to create or update a conversion. Leave both blank to save only the alias.</p>
+        <button class="button" type="submit">Save conversion reference</button>
+      </form>
+
+      <section class="conversion-list" aria-label="Saved ingredient conversions">
+        {% for ingredient in ingredients %}
+          <article class="submission-card">
+            <h2>{{ ingredient.name }}</h2>
+            <h3>Recognized names</h3>
+            {% if ingredient.aliases %}
+              <ul>
+                {% for alias in ingredient.aliases %}
+                  <li>
+                    {{ alias.alias }}
+                    <form method="post" action="{{ url_for('delete_conversion_alias', alias_id=alias.id) }}">
+                      <button class="button button-secondary" type="submit">Remove alias</button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>No aliases configured.</p>
+            {% endif %}
+            <h3>Conversion factors</h3>
+            {% if ingredient.factors %}
+              <ul>
+                {% for factor in ingredient.factors %}
+                  <li>
+                    1 {{ factor.unit }} = {{ factor.grams_per_unit }} g
+                    <form method="post" action="{{ url_for('delete_conversion_factor', factor_id=factor.id) }}">
+                      <button class="button button-secondary" type="submit">Remove factor</button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>No ingredient-specific factors configured.</p>
+            {% endif %}
+          </article>
+        {% else %}
+          <p class="empty-results">No conversion references have been added.</p>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

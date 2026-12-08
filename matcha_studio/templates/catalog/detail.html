@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f5f2e9">
     <title>{{ recipe.title }} — Matcha Studio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='measurement_toggle.js') }}" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -59,9 +60,23 @@
       <div class="detail-columns">
         <section aria-labelledby="ingredients-title">
           <h2 id="ingredients-title">Ingredients</h2>
+          <div class="measurement-toggle" role="group" aria-label="Ingredient measurement display">
+            <button type="button" class="button" data-measurement-mode="original" aria-pressed="true">Original measurements</button>
+            <button type="button" class="button button-secondary" data-measurement-mode="grams" aria-pressed="false">Grams</button>
+          </div>
           <ul class="ingredient-list">
             {% for ingredient in recipe.ingredients %}
-              <li><span>{{ ingredient.name }}</span><span>{{ "%.2f"|format(ingredient.quantity) }} {{ ingredient.unit }}</span></li>
+              <li>
+                <span>{{ ingredient.name }}</span>
+                <span class="measurement-original">{{ "%.2f"|format(ingredient.quantity) }} {{ ingredient.unit }}</span>
+                <span class="measurement-grams" hidden>
+                  {% if gram_values[loop.index0] is not none %}
+                    {{ "%.1f"|format(gram_values[loop.index0]) }} g
+                  {% else %}
+                    {{ "%.2f"|format(ingredient.quantity) }} {{ ingredient.unit }}
+                  {% endif %}
+                </span>
+              </li>
             {% endfor %}
           </ul>
         </section>
