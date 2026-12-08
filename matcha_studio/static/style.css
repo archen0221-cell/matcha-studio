@@ -425,6 +425,12 @@ h1 {
   font-weight: 600;
 }
 
+.field-help {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
 .recipe-form input,
 .recipe-form select,
 .recipe-form textarea {

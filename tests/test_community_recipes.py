@@ -101,6 +101,20 @@ def test_other_ingredient_unit_requires_a_custom_label(client):
     ).status_code == 400
 
 
+def test_hot_and_iced_tags_require_explicit_instructions_for_both_styles(client):
+    _sign_in_member(client, "styles@example.com", "ServingStyleMember")
+    form = _draft_form("Hot and Iced Matcha")
+    form["tag_slugs"] = ["hot", "iced"]
+    form["instructions"] = "Serve hot, and add ice if the drink becomes warm."
+
+    unsupported = client.post("/community-recipes/new", data=form)
+    assert unsupported.status_code == 400
+
+    form["instructions"] = "Hot: serve after whisking.\nIced: pour over ice."
+    supported = client.post("/community-recipes/new", data=form)
+    assert supported.status_code == 302
+
+
 def test_member_can_submit_withdraw_and_edit_a_pending_draft(client):
     _sign_in_member(client, "submitter@example.com", "RecipeSubmitter")
     client.post("/community-recipes/new", data=_draft_form())

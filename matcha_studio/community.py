@@ -213,14 +213,37 @@ def _tags_for_slugs(tag_slugs):
 
 def _validate_serving_tags(tag_slugs, instructions):
     if {"hot", "iced"}.issubset(tag_slugs):
-        instructions_lower = instructions.lower()
-        if "hot" not in instructions_lower or not any(
-            word in instructions_lower for word in ("ice", "iced")
-        ):
+        explicit_styles = {
+            match.group(1).lower()
+            for line in instructions.splitlines()
+            if (
+                match := re.match(
+                    r"^\s*(hot|iced)\s*:\s*\S.*$",
+                    line,
+                    re.IGNORECASE,
+                )
+            )
+        }
+        if explicit_styles != {"hot", "iced"}:
             abort(
                 400,
-                description="Hot and Iced tags require instructions for both styles.",
+                description=(
+                    "Hot and Iced tags require separate Hot: and Iced: "
+                    "instruction lines."
+                ),
             )
+
+
+def _ingredient_models(form_data):
+    return [
+        CommunityRecipeIngredient(
+            name=ingredient["name"],
+            quantity=ingredient["quantity"],
+            unit=ingredient["unit"],
+            position=position,
+        )
+        for position, ingredient in enumerate(form_data["ingredients"])
+    ]
 
 
 def _recipe_slug(title, recipe_id):
@@ -236,15 +259,7 @@ def _replace_recipe_content(recipe, form_data):
     recipe.instructions = form_data["instructions"]
     recipe.tags = form_data["tags"]
     recipe.slug = _recipe_slug(recipe.title, recipe.id)
-    recipe.ingredients = [
-        CommunityRecipeIngredient(
-            name=ingredient["name"],
-            quantity=ingredient["quantity"],
-            unit=ingredient["unit"],
-            position=position,
-        )
-        for position, ingredient in enumerate(form_data["ingredients"])
-    ]
+    recipe.ingredients = _ingredient_models(form_data)
 
 
 def register_community_routes(app):
@@ -287,15 +302,7 @@ def register_community_routes(app):
             db.session.add(recipe)
             db.session.flush()
             recipe.slug = _recipe_slug(recipe.title, recipe.id)
-            recipe.ingredients = [
-                CommunityRecipeIngredient(
-                    name=ingredient["name"],
-                    quantity=ingredient["quantity"],
-                    unit=ingredient["unit"],
-                    position=position,
-                )
-                for position, ingredient in enumerate(form_data["ingredients"])
-            ]
+            recipe.ingredients = _ingredient_models(form_data)
             db.session.commit()
             flash("Your recipe draft has been saved.")
             return redirect(url_for("community_recipes_mine"))
